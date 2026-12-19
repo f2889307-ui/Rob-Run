@@ -78,10 +78,11 @@ public static class RobRunSceneBuilder
         eventSystem.AddComponent<UnityEngine.EventSystems.EventSystem>();
         eventSystem.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
 
-        EditorSceneManager.SaveScene(scene, "Assets/RobRunDemo.unity");
+        string scenePath = "Assets/RobRunDemo.unity";
+        EditorSceneManager.SaveScene(scene, scenePath);
+        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(scenePath, true) };
         AssetDatabase.SaveAssets();
         Selection.activeGameObject = player;
-        EditorUtility.DisplayDialog("RobRun", "Demo scene created: Assets/RobRunDemo.unity", "OK");
     }
 
     private static void CreateWall(string name, Vector3 position, Vector3 scale)
