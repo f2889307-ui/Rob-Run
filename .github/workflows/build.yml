@@ -1,0 +1,39 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  get-activation-file:
+    name: Request Unity Activation File
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: game-ci/unity-request-activation-file@v3
+        id: get-activation-file
+        with:
+          unityVersion: 2022.3.20f1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Manual Activation File
+          path: ${{ steps.get-activation-file.outputs.filePath }}
+
+  build-android:
+    name: Build APK
+    runs-on: ubuntu-latest
+    if: vars.HAS_LICENSE == 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          unityVersion: 2022.3.20f1
+          targetPlatform: Android
+          buildMethod: RobRunSceneBuilder.CreateScene
+          customParameters: -executeMethod RobRunSceneBuilder.CreateScene
+          androidExportType: androidPackage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RobRun-APK
+          path: build/Android
